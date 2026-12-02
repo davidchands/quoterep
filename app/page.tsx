@@ -1,197 +1,173 @@
 import s from "./landing.module.css";
+import HeroDemo from "./HeroDemo";
+import Guardrail from "./Guardrail";
 
-const checks = [
-  { label: "Pressure", need: "40 bar", spec: "max 45 bar" },
-  { label: "Flow rate", need: "20 m³/h", spec: "max 22 m³/h" },
-  { label: "Temperature", need: "60 °C", spec: "max 90 °C" },
-  { label: "Food contact", need: "required", spec: "EHEDG / FDA" },
+const INDUSTRIES = ["Pumps", "Valves", "Seals", "Bearings", "Sensors", "Drives", "Compressors", "Fittings", "Cables & connectors", "Machine spare parts", "Filters", "Hydraulics"];
+
+const FAQ = [
+  ["Where do the answers come from?", "Only from your own datasheets and price list. You check the product table once before QuoteRep goes live, and every answer cites its source."],
+  ["What if a buyer asks for something you don’t make?", "QuoteRep says so plainly and sends the request to your engineers. It never invents a product or a spec."],
+  ["Does a quote go out automatically?", "No. Your sales team gets a complete request and a draft reply. A person approves every quote."],
+  ["Where is our data processed?", "On open models running on European infrastructure through Nebius Token Factory. Your data is never used for training, and large customers can run the same models on their own servers."],
+  ["Which languages does it speak?", "German and English out of the box. Buyers write the way they normally would, in bar or psi, m³/h or l/min."],
 ];
 
 export default function Landing() {
   return (
-    <div className={s.page}>
+    <div className={s.page} id="top">
       <header className={s.nav}>
         <a href="/" className={s.wordmark} aria-label="QuoteRep home">
-          <span className={s.mark} aria-hidden="true" />
+          <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+            <circle cx="12.5" cy="12.5" r="9" fill="none" stroke="currentColor" strokeWidth="3.4" />
+            <rect x="18.5" y="19.5" width="8" height="3.6" transform="rotate(45 22.5 21.3)" fill="var(--signal)" />
+          </svg>
           QuoteRep
         </a>
         <nav className={s.links} aria-label="Sections">
-          <a href="#how">How it works</a>
-          <a href="#sales">For sales teams</a>
-          <a href="#trust">Trust</a>
+          <a href="#how"><span>01</span> How it works</a>
+          <a href="#guard"><span>02</span> Guardrail</a>
+          <a href="#hood"><span>03</span> Under the hood</a>
+          <a href="#faq"><span>04</span> Questions</a>
         </nav>
-        <a href="/demo" className={s.navCta}>Try the live demo</a>
+        <a href="/demo" className={s.btnPrimary}>Try the live demo</a>
       </header>
 
       <main>
-        {/* HERO */}
         <section className={s.hero}>
-          <div className={s.heroText}>
-            <h1 className={s.h1}>Every quote request, answered in 30 seconds.</h1>
-            <p className={s.lede}>
-              QuoteRep is an AI sales engineer for industrial suppliers. It finds the right product in your
-              datasheets, checks every spec, and hands your sales team a complete quote request.
-            </p>
-            <div className={s.ctas}>
-              <a href="/demo" className={s.primary}>Try the live demo</a>
-              <a href="#how" className={s.secondary}>See how it works</a>
-            </div>
-            <p className={s.fine}>Runs on open models hosted in the EU, through Nebius Token Factory.</p>
-          </div>
-
-          <figure className={s.ticket} aria-label="Example: a buyer request turned into a checked quote request">
-            <div className={s.ticketTop}>
-              <span>Quote request 2047</span>
-              <span className={s.ready}>Ready for sales</span>
-            </div>
-            <blockquote className={s.ask}>
-              “We need 6 stainless pumps for our food plant in Austria. 40 bar, 20 m³/h, fluid at 60 °C.”
-            </blockquote>
-            <div className={s.pick}>
-              <span className={s.pickLabel}>Recommended</span>
-              <span className={s.pickName}>KP-400 Inox</span>
-              <span className={s.pickSrc}>Checked against datasheet KP-400-INOX, page 1</span>
-            </div>
-            <table className={s.checks}>
-              <thead>
-                <tr><th scope="col">Spec</th><th scope="col">Buyer needs</th><th scope="col">Pump delivers</th><th scope="col"><span className={s.srOnly}>Result</span></th></tr>
-              </thead>
-              <tbody>
-                {checks.map((c, i) => (
-                  <tr key={c.label} style={{ animationDelay: `${0.5 + i * 0.35}s` }} className={s.checkRow}>
-                    <td>{c.label}</td>
-                    <td>{c.need}</td>
-                    <td>{c.spec}</td>
-                    <td className={s.pass}>Pass</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className={s.ticketFoot}>
-              <div>
-                <span className={s.footLabel}>Order value</span>
-                <span className={s.footValue}>€42,000</span>
+          <p className={s.status}><span className={s.pulse} /> Live demo online · Nemotron agent on Nebius Token Factory</p>
+          <h1 className={s.display}>Quotes in 30&nbsp;seconds.</h1>
+          <div className={s.heroGrid}>
+            <div className={s.heroCopy}>
+              <p className={s.lede}>
+                QuoteRep is an AI sales engineer for industrial suppliers. Buyers describe what they need on your website.
+                It finds the right product in your datasheets, checks every spec, and hands your sales team a complete quote request.
+              </p>
+              <div className={s.ctas}>
+                <a href="/demo" className={s.btnPrimary}>Try the live demo</a>
+                <a href="#how" className={s.btnGhost}>See how it works</a>
               </div>
-              <div>
-                <span className={s.footLabel}>Answered in</span>
-                <span className={s.footValue}>28 s</span>
-              </div>
+              <dl className={s.heroFacts}>
+                <div><dt>Today</dt><dd>4 days, 5 emails</dd></div>
+                <div><dt>With QuoteRep</dt><dd>30 seconds, 0 emails</dd></div>
+              </dl>
             </div>
-          </figure>
-        </section>
-
-        {/* BEFORE / AFTER */}
-        <section className={s.compare} aria-labelledby="compare-h">
-          <h2 id="compare-h" className={s.h2}>The same request, two ways</h2>
-          <div className={s.lanes}>
-            <div className={s.lane}>
-              <h3 className={s.laneTitle}>Today: 4 days, 5 emails</h3>
-              <ol className={s.track}>
-                <li><b>Day 1</b> A web form arrives: “Need a pump, please send offer.”</li>
-                <li><b>Day 2</b> Inside sales emails back to ask for pressure and flow.</li>
-                <li><b>Day 3</b> An engineer checks the datasheets between other work.</li>
-                <li><b>Day 4</b> The quote goes out. The buyer has asked three other suppliers.</li>
-              </ol>
-            </div>
-            <div className={`${s.lane} ${s.laneNew}`}>
-              <h3 className={s.laneTitle}>With QuoteRep: 30 seconds, 0 emails</h3>
-              <ol className={s.track}>
-                <li><b>0:00</b> The buyer describes what they need on your website.</li>
-                <li><b>0:10</b> QuoteRep asks for the one value that’s missing.</li>
-                <li><b>0:30</b> A complete, checked request is in your sales inbox.</li>
-              </ol>
-            </div>
+            <HeroDemo />
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
-        <section id="how" className={s.how} aria-labelledby="how-h">
-          <h2 id="how-h" className={s.h2}>Live on your website in an afternoon</h2>
-          <ol className={s.steps}>
-            <li>
-              <span className={s.stepNo}>1</span>
-              <h3>Upload your datasheets</h3>
+        <div className={s.marquee} aria-label="Built for suppliers of">
+          <div className={s.marqueeTrack}>
+            {[...INDUSTRIES, ...INDUSTRIES].map((x, i) => (
+              <span key={i} aria-hidden={i >= INDUSTRIES.length}>{x}</span>
+            ))}
+          </div>
+        </div>
+
+        <section id="how" className={s.section}>
+          <div className={s.secHead}>
+            <span className={s.secNo}>(01)</span>
+            <h2 className={s.h2}>Live on your website in an afternoon.</h2>
+            <p className={s.secLede}>Three steps. No new software for your sales team to learn.</p>
+          </div>
+          <div className={s.steps}>
+            <article className={s.step}>
+              <div className={s.stepTop}><span className={s.mono}>01 / 03</span><h3>Upload your datasheets</h3></div>
               <p>QuoteRep reads your PDFs and price list and builds a product table. Your team checks it once.</p>
-            </li>
-            <li>
-              <span className={s.stepNo}>2</span>
-              <h3>Add one line to your site</h3>
-              <p>A “Talk to a sales engineer” button appears on your product pages, in German and English.</p>
-            </li>
-            <li>
-              <span className={s.stepNo}>3</span>
-              <h3>Buyers ask in their own words</h3>
-              <p>It asks for missing details, checks the specs and recommends the product that fits.</p>
-            </li>
-            <li>
-              <span className={s.stepNo}>4</span>
-              <h3>Your sales team approves</h3>
-              <p>Each request arrives complete, with a draft quote. Nothing reaches a buyer’s inbox without a person.</p>
-            </li>
-          </ol>
+              <div className={s.mockSheets} aria-hidden="true">
+                <div className={s.pdfs}><i>PDF</i><i>PDF</i><i>PDF</i></div>
+                <div className={s.arrow} />
+                <div className={s.table}>
+                  {["KP-400 Inox · 45 bar · 22 m³/h", "HY-40 Hygienic · 8 bar · 40 m³/h", "CH-50 Chemical · 25 bar · ATEX"].map((r, i) => (
+                    <span key={r} style={{ animationDelay: `${i * 0.6}s` }}>{r}</span>
+                  ))}
+                </div>
+              </div>
+            </article>
+            <article className={s.step}>
+              <div className={s.stepTop}><span className={s.mono}>02 / 03</span><h3>Buyers ask in their own words</h3></div>
+              <p>It asks only for what’s missing, checks the specs and recommends the product that fits.</p>
+              <div className={s.mockChat} aria-hidden="true">
+                <span className={s.mcBuyer}>Pumps for a dairy, 8 bar, 250 l/min</span>
+                <span className={s.mcAgent}>What’s the fluid temperature?</span>
+                <span className={s.mcBuyer}>About 75 °C</span>
+                <span className={s.mcAgent}>KP-200 Inox fits. All specs pass.</span>
+              </div>
+            </article>
+            <article className={s.step}>
+              <div className={s.stepTop}><span className={s.mono}>03 / 03</span><h3>Your sales team approves</h3></div>
+              <p>Requests arrive complete and sorted by order value, with a draft quote ready to send.</p>
+              <div className={s.mockInbox} aria-hidden="true">
+                <div><b>Chemical plant, Poland</b><span>€44,800</span></div>
+                <div><b>Food plant, Austria</b><span>€42,000</span></div>
+                <div className={s.mockApprove}><b>Draft quote ready</b><em>Approve &amp; send</em></div>
+              </div>
+            </article>
+          </div>
         </section>
 
-        {/* SALES INBOX */}
-        <section id="sales" className={s.sales} aria-labelledby="sales-h">
-          <div className={s.salesText}>
-            <h2 id="sales-h" className={s.h2}>Stop chasing pressure ratings by email</h2>
-            <p>
-              Every request lands with the product, quantity, checked specs, delivery country and deadline. Requests
-              are sorted by order value, so your team calls the €42,000 order first and the student project last.
+        <section id="guard" className={s.section}>
+          <div className={s.secHead}>
+            <span className={s.secNo}>(02)</span>
+            <h2 className={s.h2}>It never guesses.</h2>
+            <p className={s.secLede}>
+              The AI holds the conversation. Software checks the facts. Every product the agent picks is compared with the
+              datasheet before a buyer or salesperson sees it.
             </p>
           </div>
-          <div className={s.inbox} aria-label="Example sales inbox">
+          <Guardrail />
+        </section>
+
+        <section id="hood" className={s.section}>
+          <div className={s.secHead}>
+            <span className={s.secNo}>(03)</span>
+            <h2 className={s.h2}>Open models, on European infrastructure.</h2>
+            <p className={s.secLede}>Each model has one job. All of them run on Nebius Token Factory.</p>
+          </div>
+          <div className={s.pipe}>
+            <div className={s.pipeLine} aria-hidden="true"><i /></div>
             {[
-              { who: "Chemical plant, Poland", what: "4 × CH-50 Chemical", val: "€44,800", tag: "Ready" },
-              { who: "Food plant, Austria", what: "6 × KP-400 Inox", val: "€42,000", tag: "Ready" },
-              { who: "Chocolate maker, Belgium", what: "120 °C, outside catalogue", val: "Engineer", tag: "Review" },
-              { who: "Brewery, Bavaria", what: "2 × HY-40 Hygienic", val: "€8,600", tag: "Ready" },
-            ].map((r) => (
-              <div key={r.who} className={s.inboxRow}>
-                <div>
-                  <div className={s.inboxWho}>{r.who}</div>
-                  <div className={s.inboxWhat}>{r.what}</div>
-                </div>
-                <div className={s.inboxRight}>
-                  <span className={s.inboxVal}>{r.val}</span>
-                  <span className={r.tag === "Ready" ? s.tagReady : s.tagReview}>{r.tag}</span>
-                </div>
+              ["Qwen", "Understands", "Turns the buyer’s message into exact requirements, in any unit and in German or English."],
+              ["Nemotron", "Decides", "The agent. Plans each turn, searches the catalogue, then asks, recommends or escalates."],
+              ["Code", "Checks", "Compares every spec with the datasheet and blocks any pick that fails."],
+              ["Sales", "Approves", "Gets a complete request and a draft quote. Nothing is sent without a person."],
+            ].map(([who, verb, text]) => (
+              <div key={who} className={s.node}>
+                <span className={s.nodeDot} />
+                <span className={s.mono}>{verb}</span>
+                <h3>{who}</h3>
+                <p>{text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* TRUST */}
-        <section id="trust" className={s.trust} aria-labelledby="trust-h">
-          <h2 id="trust-h" className={s.h2}>It never guesses</h2>
-          <dl className={s.promises}>
-            <div><dt>Your datasheets only</dt><dd>Answers come from the documents you approved, with the source cited.</dd></div>
-            <div><dt>Numbers checked by software</dt><dd>Pressure, flow and temperature are compared in code, never estimated by a model.</dd></div>
-            <div><dt>Engineers for the edge cases</dt><dd>When nothing in your catalogue fits, the request goes to your engineers, not to a guess.</dd></div>
-            <div><dt>Your data stays in the EU</dt><dd>Open models on European infrastructure. Your data is never used to train them.</dd></div>
-          </dl>
-        </section>
-
-        {/* UNDER THE HOOD */}
-        <section className={s.hood} aria-labelledby="hood-h">
-          <h2 id="hood-h" className={s.h2}>Under the hood</h2>
-          <div className={s.pipeline}>
-            <div><b>Qwen</b><span>reads the buyer’s message into exact requirements, in any unit and language</span></div>
-            <div><b>Nemotron agent</b><span>plans each turn, searches the catalogue and decides: ask, recommend or escalate</span></div>
-            <div><b>Spec guardrail</b><span>blocks any recommendation that fails the datasheet check</span></div>
-            <div><b>Sales handover</b><span>a complete request and a draft quote, waiting for approval</span></div>
+        <section id="faq" className={s.section}>
+          <div className={s.secHead}>
+            <span className={s.secNo}>(04)</span>
+            <h2 className={s.h2}>Questions.</h2>
+          </div>
+          <div className={s.faq}>
+            {FAQ.map(([q, a], i) => (
+              <details key={q} className={s.qa} open={i === 0}>
+                <summary><span className={s.mono}>{String(i + 1).padStart(2, "0")}</span>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
-        {/* CLOSE */}
         <section className={s.close}>
-          <h2 className={s.closeH}>See it answer a real request.</h2>
-          <a href="/demo" className={s.primary}>Try the live demo</a>
+          <h2 className={s.closeH}>Your catalogue, answering buyers.</h2>
+          <div className={s.ctas}>
+            <a href="/demo" className={s.btnPrimary}>Try the live demo</a>
+          </div>
         </section>
       </main>
 
       <footer className={s.footer}>
-        QuoteRep was built at Accel AI Innovate Berlin, December 2026. Kraus Pumpentechnik is a fictional demo company.
+        <span>QuoteRep · Built at Accel AI Innovate Berlin, December 2026</span>
+        <span>Kraus Pumpentechnik is a fictional demo company.</span>
+        <a href="#top">Back to top</a>
       </footer>
     </div>
   );
