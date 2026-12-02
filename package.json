@@ -9,10 +9,10 @@
     "eval": "node scripts/eval.mjs"
   },
   "dependencies": {
-    "next": "15.1.6",
+    "next": "15.5.29",
     "openai": "^4.77.0",
-    "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react": "19.0.9",
+    "react-dom": "19.0.9"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
