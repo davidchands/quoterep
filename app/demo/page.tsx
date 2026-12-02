@@ -264,7 +264,7 @@ export default function Demo() {
           )}
 
           <button className="btn primary" disabled={!card || (!card.best && !card.engineerReview)} onClick={sendToSales}>
-            Send to sales
+            View in Kraus CRM
           </button>
         </div>
         </div>
@@ -273,7 +273,7 @@ export default function Demo() {
       {email !== null && (
         <div className="modalBg" onClick={() => setEmail(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>New quote request — ready to send</h3>
+            <h3>Delivered to Kraus CRM: new quote request</h3>
             {card && (
               <div className="summary">
                 <div className="field filled"><div className="k">Product</div><div className="v">{card.best?.product.name ?? "Engineer review"}</div></div>
