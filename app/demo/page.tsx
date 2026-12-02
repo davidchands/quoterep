@@ -102,8 +102,11 @@ export default function Demo() {
     <>
       <div className="topbar">
         <div className="brand">
-          <a href="/" className="brandLink"><div className="logo">Q</div> QuoteRep</a>
-          <span className="pill">Answers only from 30 Kraus datasheets</span>
+          <a href="/" className="brandLink">
+            <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle cx="12.5" cy="12.5" r="9" fill="none" stroke="currentColor" strokeWidth="3.4" /><rect x="18.5" y="19.5" width="8" height="3.6" transform="rotate(45 22.5 21.3)" fill="#FF6B1A" /></svg>
+            QuoteRep
+          </a>
+          <span className="crumb">Live demo · Kraus Pumpentechnik (fictional) · 30 datasheets</span>
         </div>
         <div className="topright">
           <span className={`pill ${mode === "live" ? "live" : mode === "offline" ? "off" : ""}`}>
@@ -115,19 +118,21 @@ export default function Demo() {
 
       <div className="main">
         {/* LEFT: the customer's website with QuoteRep embedded */}
+        <div className="pane">
+        <div className="paneLabel"><span>01</span> What the buyer sees: the supplier’s website</div>
         <div className="site">
           <div className="siteNav">
-            <b>KRAUS PUMPENTECHNIK</b>
-            <span>Products · Industries · Service · Kontakt</span>
+            <b>KRAUS</b><em>Pumpentechnik</em>
+            <span>Products&nbsp;&nbsp;&nbsp;Industries&nbsp;&nbsp;&nbsp;Service&nbsp;&nbsp;&nbsp;Contact</span>
           </div>
           <div className="siteHero">
-            <h2>Industrial pumps for food, chemical & process industry</h2>
-            Made in Regensburg since 1978 · 30 pump series · Delivery across Europe
+            <h2>Industrial pumps for food, chemical and process plants</h2>
+            <p>Made in Regensburg since 1978. 30 pump series, delivered across Europe.</p>
           </div>
           <div className="chat">
             <div className="chatHead">
-              <span className="t">Talk to a Kraus sales engineer</span>
-              <span className="s">● AI assistant · replies instantly</span>
+              <span className="avatar">K</span>
+              <span className="who"><span className="t">Kraus sales engineer</span><span className="s">AI assistant · answers from Kraus datasheets</span></span>
             </div>
             <div className="msgs">
               {messages.length === 0 && (
@@ -158,21 +163,26 @@ export default function Demo() {
               <button className="send" onClick={() => send(input)} disabled={loading}>Send</button>
             </div>
             <div className="chips">
+              <span className="chipsLabel">Demo prompts</span>
               {DEMO_MESSAGES.map((d, i) => (
                 <button key={i} className="chip" onClick={() => send(d)} disabled={loading}>
-                  {i + 1}. {d.length > 42 ? d.slice(0, 42) + "…" : d}
+                  {i + 1}. {d.length > 38 ? d.slice(0, 38) + "…" : d}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
+        </div>
+
         {/* RIGHT: live quote request for the sales team */}
+        <div className="pane">
+        <div className="paneLabel"><span>02</span> What Kraus sales sees: the quote request, filling in live</div>
         <div className="card">
           <div className="cardHead">
-            <h3>Quote request · for Kraus sales</h3>
+            <h3>New quote request</h3>
             <span className={`status ${card?.status ?? "collecting"}`}>
-              {card?.status === "ready" ? "✓ Ready for sales" : card?.status === "engineer" ? "⚠ Engineer review" : "Collecting…"}
+              {card?.status === "ready" ? "Ready for sales" : card?.status === "engineer" ? "Engineer review" : "Collecting…"}
             </span>
           </div>
 
@@ -193,7 +203,7 @@ export default function Demo() {
 
           {card?.best && !card.engineerReview && (
             <div className="section">
-              <h4>Recommended product · checked against datasheet</h4>
+              <h4>Recommended product, checked against the datasheet</h4>
               <div className="product">
                 <div className="name">{card.best.product.name}</div>
                 <div className="src">{card.best.product.material} · lead time ~{card.best.product.leadTimeWeeks} weeks · Source: {card.best.product.datasheet}</div>
@@ -240,7 +250,7 @@ export default function Demo() {
 
           {trace.length > 0 && (
             <div className="section">
-              <h4>Agent · last turn</h4>
+              <h4>What the agent did this turn</h4>
               <ol className="trace">
                 {trace.map((t, i) => (
                   <li key={i} className={t.tool === "guardrail" ? "blocked" : t.ok ? "pass" : "fail"}>
@@ -256,6 +266,7 @@ export default function Demo() {
           <button className="btn primary" disabled={!card || (!card.best && !card.engineerReview)} onClick={sendToSales}>
             Send to sales
           </button>
+        </div>
         </div>
       </div>
 
