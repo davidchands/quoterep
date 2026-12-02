@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { QuoteCard } from "@/lib/engine";
-import { draftEmail, Msg } from "@/lib/llm";
+import { draftEmail, Msg, PROVIDER } from "@/lib/llm";
 
 export const maxDuration = 60;
 
@@ -26,7 +26,7 @@ Kraus Pumpentechnik Sales`;
 
 export async function POST(req: Request) {
   const { card, history } = (await req.json()) as { card: QuoteCard; history: Msg[] };
-  if (!process.env.NEBIUS_API_KEY) return NextResponse.json({ email: fallback(card) });
+  if (PROVIDER === "none") return NextResponse.json({ email: fallback(card) });
   try {
     const email = await draftEmail(card, history);
     return NextResponse.json({ email: email || fallback(card) });

@@ -4,13 +4,19 @@ import { EMPTY_REQ, QuoteCard, Requirements } from "./engine";
 
 // ── Models on Nebius Token Factory ─────────────────────────────────────────
 // Check exact IDs at https://tokenfactory.nebius.com/models and set them in .env
-export const EXTRACT_MODEL = process.env.EXTRACT_MODEL || "Qwen/Qwen3-235B-A22B-Instruct-2507";
-export const AGENT_MODEL = process.env.AGENT_MODEL || "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5";
+// Provider: Nebius Token Factory if NEBIUS_API_KEY is set, otherwise OpenAI if OPENAI_API_KEY is set.
+export const PROVIDER: "nebius" | "openai" | "none" = process.env.NEBIUS_API_KEY ? "nebius" : process.env.OPENAI_API_KEY ? "openai" : "none";
+export const EXTRACT_MODEL =
+  process.env.EXTRACT_MODEL || (PROVIDER === "openai" ? "gpt-4.1-mini" : "Qwen/Qwen3-235B-A22B-Instruct-2507");
+export const AGENT_MODEL =
+  process.env.AGENT_MODEL || (PROVIDER === "openai" ? "gpt-4.1" : "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5");
+export const PROVIDER_LABEL = PROVIDER === "nebius" ? "Nebius Token Factory" : PROVIDER === "openai" ? "OpenAI" : "offline";
 
 export function client(baseURL?: string, apiKey?: string) {
   return new OpenAI({
-    baseURL: baseURL || process.env.LLM_BASE_URL || "https://api.tokenfactory.nebius.com/v1/",
-    apiKey: apiKey || process.env.NEBIUS_API_KEY || "missing-key",
+    baseURL:
+      baseURL || process.env.LLM_BASE_URL || (PROVIDER === "openai" ? "https://api.openai.com/v1/" : "https://api.tokenfactory.nebius.com/v1/"),
+    apiKey: apiKey || process.env.NEBIUS_API_KEY || process.env.OPENAI_API_KEY || "missing-key",
   });
 }
 

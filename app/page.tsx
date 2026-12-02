@@ -34,7 +34,7 @@ export default function Landing() {
 
       <main>
         <section className={s.hero}>
-          <p className={s.status}><span className={s.pulse} /> Live demo online · Nemotron agent on Nebius Token Factory</p>
+          <p className={s.status}><span className={s.pulse} /> Live demo online</p>
           <h1 className={s.display}>Quotes in 30&nbsp;seconds.</h1>
           <div className={s.heroGrid}>
             <div className={s.heroCopy}>

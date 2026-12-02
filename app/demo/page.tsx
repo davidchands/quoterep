@@ -24,6 +24,7 @@ export default function Demo() {
   const [req, setReq] = useState<Requirements>(EMPTY_REQ);
   const [card, setCard] = useState<QuoteCard | null>(null);
   const [mode, setMode] = useState<string>("—");
+  const [provider, setProvider] = useState<string>("");
   const [email, setEmail] = useState<string | null>(null);
   const [drafting, setDrafting] = useState(false);
   const [trace, setTrace] = useState<Step[]>([]);
@@ -54,6 +55,7 @@ export default function Demo() {
       setReq(data.card.req);
       setMode(data.mode);
       setTrace(data.trace || []);
+      setProvider(data.provider || "");
     } catch {
       setMessages([...history, { role: "assistant", content: "Connection problem — please try again." }]);
     } finally {
@@ -105,7 +107,7 @@ export default function Demo() {
         </div>
         <div className="topright">
           <span className={`pill ${mode === "live" ? "live" : mode === "offline" ? "off" : ""}`}>
-            {mode === "live" ? "● Live · Nebius Token Factory" : mode === "offline" ? "● Offline fallback" : "Ready"}
+            {mode === "live" ? `● Live · ${provider}` : mode === "offline" ? "● Offline fallback" : "Ready"}
           </span>
           <button className="btn" onClick={reset}>Reset demo</button>
         </div>
@@ -143,7 +145,7 @@ export default function Demo() {
                   )}
                 </div>
               ))}
-              {loading && <div className="typing">Nemotron is checking the datasheets…</div>}
+              {loading && <div className="typing">Checking the datasheets…</div>}
               <div ref={endRef} />
             </div>
             <div className="inputRow">
@@ -238,7 +240,7 @@ export default function Demo() {
 
           {trace.length > 0 && (
             <div className="section">
-              <h4>Nemotron agent · last turn</h4>
+              <h4>Agent · last turn</h4>
               <ol className="trace">
                 {trace.map((t, i) => (
                   <li key={i} className={t.tool === "guardrail" ? "blocked" : t.ok ? "pass" : "fail"}>
@@ -269,7 +271,7 @@ export default function Demo() {
               </div>
             )}
             <h4 style={{ color: "var(--muted)" }}>Draft reply for the salesperson to review</h4>
-            <pre>{drafting ? "Drafting with Nemotron…" : email}</pre>
+            <pre>{drafting ? "Drafting the quote…" : email}</pre>
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
               <button className="btn" onClick={() => setEmail(null)}>Close</button>
               <button className="btn primary" onClick={() => setEmail(null)}>Approve & send</button>
