@@ -13,6 +13,10 @@
   Buyers describe what they need. QuoteRep finds the right product in the supplier’s datasheets, checks every spec, and hands sales a complete quote request.
 </p>
 
+<p align="center">
+  <a href="https://quoterep-iota.vercel.app/demo"><b>Try the live demo</b></a> · <a href="https://quoterep-iota.vercel.app/">Website</a>
+</p>
+
 ---
 
 ## Contents
