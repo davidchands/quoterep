@@ -7,7 +7,7 @@
  */
 import { CATALOG } from "./catalog";
 import { buildCard, checkProduct, findMatches, missingFields, QuoteCard, Requirements } from "./engine";
-import { AGENT_MODEL, CallStat, client, Msg } from "./llm";
+import { AGENT_MODEL, buyerLanguage, CallStat, client, Msg } from "./llm";
 import { COMPANY } from "./catalog";
 
 export type TraceStep = { tool: string; input: string; output: string; ok: boolean };
@@ -21,7 +21,7 @@ export type AgentResult = {
 
 const MAX_STEPS = 5;
 
-function systemPrompt(req: Requirements) {
+function systemPrompt(req: Requirements, lang: string) {
   return `You are QuoteRep, the AI sales engineer on the website of ${COMPANY.name} (${COMPANY.tagline}).
 Goal: turn the buyer's request into a complete, correct quote request for the sales team.
 
@@ -39,7 +39,7 @@ FINAL ACTIONS (end the turn with exactly one):
 
 RULES:
 - Use ONLY facts returned by the tools. Never invent specs, products, certifications or prices.
-- Reply in the buyer's language. Max 80 words in "message". Plain text.
+- Write "message" in ${lang} only, because that is the language the buyer used. Max 80 words. Plain text.
 - In your first reply of the conversation, say once that you are an AI assistant.
 - Respond with ONE JSON object and nothing else:
   {"thought": "<one short sentence>", "tool": "<tool name>", "args": { ... }}`;
@@ -65,7 +65,7 @@ export async function runAgent(history: Msg[], req: Requirements, first: boolean
   const trace: TraceStep[] = [];
   const stats: CallStat[] = [];
   const scratch: { role: "system" | "user" | "assistant"; content: string }[] = [
-    { role: "system", content: systemPrompt(req) },
+    { role: "system", content: systemPrompt(req, buyerLanguage(history)) },
     ...history,
     { role: "user", content: first ? "(This is your first reply in the conversation.) Decide your next step as JSON." : "Decide your next step as JSON." },
   ];

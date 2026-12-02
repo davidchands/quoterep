@@ -21,6 +21,15 @@ export function client(baseURL?: string, apiKey?: string) {
 }
 
 export type Msg = { role: "user" | "assistant"; content: string };
+
+/** Language of the buyer's last message: German only if it clearly looks German, else English. */
+export function buyerLanguage(history: Msg[]): "German" | "English" {
+  const last = [...history].reverse().find((m) => m.role === "user")?.content.toLowerCase() || "";
+  const words = last.split(/[^a-zäöüß]+/);
+  const de = ["wir", "brauchen", "und", "für", "eine", "einen", "pumpe", "pumpen", "bitte", "grad", "stück", "lieferung", "nach", "ist", "mit", "die", "der", "das", "ich", "haben", "können", "kann", "nicht", "auch"];
+  const hits = words.filter((w) => de.includes(w)).length + (/[äöüß]/.test(last) ? 1 : 0);
+  return hits >= 2 ? "German" : "English";
+}
 export type CallStat = { model: string; ms: number; tokensIn: number; tokensOut: number };
 
 function stripThink(s: string) {
@@ -85,7 +94,7 @@ export async function extractRequirements(
   };
 }
 
-function agentPrompt(card: QuoteCard) {
+function agentPrompt(card: QuoteCard, lang: string) {
   const facts = {
     requirements: card.req,
     recommended: card.best
@@ -104,7 +113,7 @@ FACTS (computed from the official datasheets — the ONLY product facts you may 
 ${JSON.stringify(facts, null, 2)}
 
 RULES:
-- Reply in the buyer's language (German or English). Max 80 words. Friendly, precise, like a good sales engineer.
+- Reply in ${lang} only. Max 80 words. Friendly, precise, like a good sales engineer.
 - Never invent specs, products, certifications or prices. Only use FACTS.
 - If technical values are missing, ask for at most TWO of them (start with the ones in stillMissing).
 - If "recommended" exists: name it, mention the key spec checks briefly, and cite the source (e.g. "Datasheet KP-400-INOX, p.2").
@@ -125,7 +134,7 @@ export async function agentReply(
     model,
     temperature: 0.3,
     max_tokens: 1500,
-    messages: [{ role: "system", content: agentPrompt(card) }, ...history],
+    messages: [{ role: "system", content: agentPrompt(card, buyerLanguage(history)) }, ...history],
   });
   return {
     reply: stripThink(res.choices[0]?.message?.content || "") || "Sorry, could you repeat that?",
@@ -141,7 +150,7 @@ export async function draftEmail(card: QuoteCard, history: Msg[], model = AGENT_
     messages: [
       {
         role: "system",
-        content: `Write a short, professional quote email from the ${COMPANY.name} sales team to the buyer, in the buyer's language.
+        content: `Write a short, professional quote email from the ${COMPANY.name} sales team to the buyer, written in ${buyerLanguage(history)} only.
 Use ONLY these facts: ${JSON.stringify({ req: card.req, product: card.best?.product, checks: card.best?.checks, estValueEur: card.estValueEur })}.
 Include: product, quantity, confirmed specs, list price per unit and total (marked "subject to final confirmation"), lead time, next step. Max 150 words. Plain text, start with "Subject:".`,
       },
