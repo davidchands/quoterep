@@ -8,7 +8,7 @@ const FAQ = [
   ["Where do the answers come from?", "Only from your own datasheets and price list. You check the product table once before QuoteRep goes live, and every answer cites its source."],
   ["What if a buyer asks for something you don’t make?", "QuoteRep says so plainly and sends the request to your engineers. It never invents a product or a spec."],
   ["Does a quote go out automatically?", "No. Your sales team gets a complete request and a draft reply. A person approves every quote."],
-  ["Where is our data processed?", "On open models running on European infrastructure through Nebius Token Factory. Your data is never used for training, and large customers can run the same models on their own servers."],
+  ["Where is our data processed?", "QuoteRep is built for open models on Nebius Token Factory, so data can stay on European infrastructure and large customers can run the same models on their own servers. This hackathon demo runs on OpenAI."],
   ["Which languages does it speak?", "German and English out of the box. Buyers write the way they normally would, in bar or psi, m³/h or l/min."],
 ];
 
@@ -120,14 +120,14 @@ export default function Landing() {
         <section id="hood" className={s.section}>
           <div className={s.secHead}>
             <span className={s.secNo}>(03)</span>
-            <h2 className={s.h2}>Open models, on European infrastructure.</h2>
-            <p className={s.secLede}>Each model has one job. All of them run on Nebius Token Factory.</p>
+            <h2 className={s.h2}>Language models talk. Code checks the facts.</h2>
+            <p className={s.secLede}>Each part has one job. Built for open models on Nebius Token Factory; the live demo runs on OpenAI.</p>
           </div>
           <div className={s.pipe}>
             <div className={s.pipeLine} aria-hidden="true"><i /></div>
             {[
-              ["Qwen", "Understands", "Turns the buyer’s message into exact requirements, in any unit and in German or English."],
-              ["Nemotron", "Decides", "The agent. Plans each turn, searches the catalogue, then asks, recommends or escalates."],
+              ["GPT-4.1-mini", "Understands", "Turns the buyer’s message into exact requirements, in any unit and in German or English."],
+              ["GPT-4.1 agent", "Decides", " Plans each turn, searches the catalogue, then asks, recommends or escalates."],
               ["Code", "Checks", "Compares every spec with the datasheet and blocks any pick that fails."],
               ["Sales", "Approves", "Gets a complete request and a draft quote. Nothing is sent without a person."],
             ].map(([who, verb, text]) => (
