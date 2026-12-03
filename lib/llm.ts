@@ -7,9 +7,9 @@ import { EMPTY_REQ, QuoteCard, Requirements } from "./engine";
 // Provider: Nebius Token Factory if NEBIUS_API_KEY is set, otherwise OpenAI if OPENAI_API_KEY is set.
 export const PROVIDER: "nebius" | "openai" | "none" = process.env.NEBIUS_API_KEY ? "nebius" : process.env.OPENAI_API_KEY ? "openai" : "none";
 export const EXTRACT_MODEL =
-  process.env.EXTRACT_MODEL || (PROVIDER === "openai" ? "gpt-4.1-mini" : "Qwen/Qwen3-235B-A22B-Instruct-2507");
+  process.env.EXTRACT_MODEL || (PROVIDER === "openai" ? "gpt-4.1-mini" : "Qwen/Qwen3-30B-A3B-Instruct-2507");
 export const AGENT_MODEL =
-  process.env.AGENT_MODEL || (PROVIDER === "openai" ? "gpt-4.1" : "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5");
+  process.env.AGENT_MODEL || (PROVIDER === "openai" ? "gpt-4.1" : "nvidia/Nemotron-3-Ultra-550b-a55b");
 export const PROVIDER_LABEL = PROVIDER === "nebius" ? "Nebius Token Factory" : PROVIDER === "openai" ? "OpenAI" : "offline";
 
 export function client(baseURL?: string, apiKey?: string) {
