@@ -22,6 +22,11 @@ export function client(baseURL?: string, apiKey?: string) {
 
 export type Msg = { role: "user" | "assistant"; content: string };
 
+/** Newer Claude models reject `temperature`; every other model gets it. */
+export function temp(model: string, t: number): { temperature?: number } {
+  return /claude/i.test(model) ? {} : { temperature: t };
+}
+
 /** Language of the buyer's last message: German only if it clearly looks German, else English. */
 export function buyerLanguage(history: Msg[]): "German" | "English" {
   const last = [...history].reverse().find((m) => m.role === "user")?.content.toLowerCase() || "";
@@ -70,7 +75,7 @@ export async function extractRequirements(
   const transcript = history.map((m) => `${m.role === "user" ? "BUYER" : "SALES"}: ${m.content}`).join("\n");
   const res = await c.chat.completions.create({
     model,
-    temperature: 0,
+    ...temp(model, 0),
     max_tokens: 2500,
     messages: [
       { role: "system", content: EXTRACT_PROMPT },
@@ -132,7 +137,7 @@ export async function agentReply(
   const t0 = Date.now();
   const res = await c.chat.completions.create({
     model,
-    temperature: 0.3,
+    ...temp(model, 0.3),
     max_tokens: 1500,
     messages: [{ role: "system", content: agentPrompt(card, buyerLanguage(history)) }, ...history],
   });
@@ -145,7 +150,7 @@ export async function agentReply(
 export async function draftEmail(card: QuoteCard, history: Msg[], model = AGENT_MODEL, c = client()) {
   const res = await c.chat.completions.create({
     model,
-    temperature: 0.3,
+    ...temp(model, 0.3),
     max_tokens: 1500,
     messages: [
       {

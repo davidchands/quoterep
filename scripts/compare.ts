@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from "fs";
 import OpenAI from "openai";
 import { CATALOG } from "../lib/catalog";
 import { buildCard, EMPTY_REQ } from "../lib/engine";
-import { extractRequirements } from "../lib/llm";
+import { extractRequirements, temp } from "../lib/llm";
 import { runAgent } from "../lib/agent";
 import { CASES } from "./cases";
 
@@ -41,19 +41,7 @@ if (process.env.OPENAI_API_KEY) {
 }
 if (process.env.ANTHROPIC_API_KEY) {
   // Anthropic's OpenAI-compatible endpoint
-  // Newer Claude models reject `temperature`, so strip it from every request.
-  const c = new OpenAI({
-    baseURL: "https://api.anthropic.com/v1/",
-    apiKey: process.env.ANTHROPIC_API_KEY,
-    fetch: async (url: any, init?: any) => {
-      if (init?.body && typeof init.body === "string") {
-        const b = JSON.parse(init.body);
-        delete b.temperature;
-        init = { ...init, body: JSON.stringify(b) };
-      }
-      return fetch(url, init);
-    },
-  });
+  const c = new OpenAI({ baseURL: "https://api.anthropic.com/v1/", apiKey: process.env.ANTHROPIC_API_KEY });
   for (const m of list(process.env.ANTHROPIC_MODELS, "claude-sonnet-5-5,claude-haiku-5-5")) contenders.push({ provider: "Anthropic", model: m, client: c });
 }
 if (!contenders.length) {
@@ -67,6 +55,7 @@ try {
 } catch {}
 
 const expected = (truth: any) => buildCard(truth).best?.product.id ?? "ENGINEER";
+const isRight = (cs: { truth: any; also?: string[] }, got: string) => got === expected(cs.truth) || (cs.also || []).includes(got);
 const catalogText = JSON.stringify(
   CATALOG.map(({ id, maxPressureBar, maxFlowM3h, maxTempC, foodGrade, atex, priceEur }) => ({ id, maxPressureBar, maxFlowM3h, maxTempC, foodGrade, atex, priceEur }))
 );
@@ -84,7 +73,7 @@ async function testExtract(c: Contender, t: Tally, fails: string[]) {
       const { req, stat } = await extractRequirements([{ role: "user", content: cs.msg }], EMPTY_REQ, c.model, c.client);
       const got = buildCard(req).best?.product.id ?? "ENGINEER";
       t.ms += stat.ms; t.tin += stat.tokensIn; t.tout += stat.tokensOut;
-      if (got === expected(cs.truth)) t.ok++; else fails.push(`extract: "${cs.msg.slice(0, 40)}…" → ${got} (want ${expected(cs.truth)})`);
+      if (isRight(cs, got)) t.ok++; else fails.push(`extract: "${cs.msg.slice(0, 40)}…" → ${got} (want ${expected(cs.truth)})`);
     } catch (e: any) { t.err++; fails.push(`extract error: ${e?.message?.slice(0, 80)}`); }
   });
 }
@@ -95,7 +84,7 @@ async function testAlone(c: Contender, t: Tally, fails: string[]) {
     const t0 = Date.now();
     try {
       const res = await c.client.chat.completions.create({
-        model: c.model, temperature: 0, max_tokens: 2000,
+        model: c.model, ...temp(c.model, 0), max_tokens: 2000,
         messages: [
           { role: "system", content: `You are a pump sales engineer. Catalogue (JSON): ${catalogText}\nPick the cheapest-fitting product whose maxPressureBar, maxFlowM3h and maxTempC are all >= the requirement, with foodGrade/atex if required. Convert units if needed. If none fits answer ENGINEER. Answer with ONLY the product id or ENGINEER.` },
           { role: "user", content: cs.msg },
@@ -105,7 +94,7 @@ async function testAlone(c: Contender, t: Tally, fails: string[]) {
       const ids = [...CATALOG.map((p) => p.id), "ENGINEER"].sort((a, b) => b.length - a.length);
       const got = ids.find((id) => raw.includes(id)) ?? raw.slice(0, 14);
       t.ms += Date.now() - t0; t.tin += res.usage?.prompt_tokens || 0; t.tout += res.usage?.completion_tokens || 0;
-      if (got === expected(cs.truth)) t.ok++; else fails.push(`alone: "${cs.msg.slice(0, 40)}…" → ${got} (want ${expected(cs.truth)})`);
+      if (isRight(cs, got)) t.ok++; else fails.push(`alone: "${cs.msg.slice(0, 40)}…" → ${got} (want ${expected(cs.truth)})`);
     } catch (e: any) { t.err++; fails.push(`alone error: ${e?.message?.slice(0, 80)}`); }
   });
 }
@@ -121,7 +110,7 @@ async function testAgent(c: Contender, t: Tally, extra: { blocked: number; steps
       extra.blocked += r.trace.filter((x) => x.tool === "guardrail").length;
       extra.steps += r.stats.length;
       for (const s of r.stats) { t.ms += s.ms; t.tin += s.tokensIn; t.tout += s.tokensOut; }
-      if (got === want) t.ok++; else fails.push(`agent: "${cs.msg.slice(0, 40)}…" → ${got} (want ${want})`);
+      if (isRight(cs, got)) t.ok++; else fails.push(`agent: "${cs.msg.slice(0, 40)}…" → ${got} (want ${want})`);
     } catch (e: any) { t.err++; fails.push(`agent error: ${e?.message?.slice(0, 80)}`); }
   });
 }

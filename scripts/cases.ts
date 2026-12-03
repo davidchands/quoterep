@@ -2,7 +2,8 @@ import { EMPTY_REQ, Requirements } from "../lib/engine";
 
 // 20 simulated buyer requests. "truth" is the real requirement; the expected product
 // is computed from it by the deterministic engine, so the answer key is objective.
-export type Case = { msg: string; truth: Partial<Requirements> };
+// `also`: other answers that are equally right (e.g. bronze for seawater, which the spec numbers alone don't capture).
+export type Case = { msg: string; truth: Partial<Requirements>; also?: string[] };
 
 export const CASES: Case[] = [
   { msg: "We need 6 pumps for our food plant in Austria, 40 bar, 20 m³/h, fluid at 60°C.", truth: { pressureBar: 40, flowM3h: 20, tempC: 60, quantity: 6, foodGrade: true, country: "Austria" } },
@@ -16,7 +17,7 @@ export const CASES: Case[] = [
   { msg: "Juice factory, 14 bar, 12 m³/h, 85°C, 5 Stück, Österreich.", truth: { pressureBar: 14, flowM3h: 12, tempC: 85, quantity: 5, foodGrade: true, country: "Austria" } },
   { msg: "Chocolate production, 40 bar, 20 m³/h, 120°C, 2 units, Belgium.", truth: { pressureBar: 40, flowM3h: 20, tempC: 120, quantity: 2, foodGrade: true, country: "Belgium" } },
   { msg: "Washing system, 22 bar, 16 m³/h, 60°C, 8 units to Netherlands.", truth: { pressureBar: 22, flowM3h: 16, tempC: 60, quantity: 8, country: "Netherlands" } },
-  { msg: "Seawater cooling on a ship, 10 bar, 12 m³/h, 20°C, 2 pumps, Germany.", truth: { pressureBar: 10, flowM3h: 12, tempC: 20, quantity: 2, country: "Germany" } },
+  { msg: "Seawater cooling on a ship, 10 bar, 12 m³/h, 20°C, 2 pumps, Germany.", truth: { pressureBar: 10, flowM3h: 12, tempC: 20, quantity: 2, country: "Germany" }, also: ["KP-200-BR"] },
   { msg: "Pharma hygienic loop, 9 bar, 50 m³/h, 110°C, 1 unit, Switzerland.", truth: { pressureBar: 9, flowM3h: 50, tempC: 110, quantity: 1, foodGrade: true, country: "Switzerland" } },
   { msg: "Refinery Ex area, 35 bar, 70 m³/h, 140°C, 2 units, Germany.", truth: { pressureBar: 35, flowM3h: 70, tempC: 140, quantity: 2, atex: true, country: "Germany" } },
   { msg: "High pressure cleaning, 150 bar, 10 m³/h, 40°C, 1 unit, Austria.", truth: { pressureBar: 150, flowM3h: 10, tempC: 40, quantity: 1, country: "Austria" } },
@@ -25,4 +26,4 @@ export const CASES: Case[] = [
   { msg: "Small food line: 6 bar, 5 m³/h, 90°C, 12 units, Germany.", truth: { pressureBar: 6, flowM3h: 5, tempC: 90, quantity: 12, foodGrade: true, country: "Germany" } },
   { msg: "Paint factory ATEX, 12 bar, 7 m³/h, 35°C, 6 units, Poland.", truth: { pressureBar: 12, flowM3h: 7, tempC: 35, quantity: 6, atex: true, country: "Poland" } },
   { msg: "Process water, 38 bar, 40 m³/h, 80°C, 3 units, Denmark.", truth: { pressureBar: 38, flowM3h: 40, tempC: 80, quantity: 3, country: "Denmark" } },
-].map((c) => ({ ...c, truth: { ...EMPTY_REQ, ...c.truth } }));
+].map((c) => ({ ...c, truth: { ...EMPTY_REQ, ...c.truth } })) as (Case & { truth: Requirements })[];

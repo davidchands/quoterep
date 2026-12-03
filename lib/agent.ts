@@ -7,7 +7,7 @@
  */
 import { CATALOG } from "./catalog";
 import { buildCard, checkProduct, findMatches, missingFields, QuoteCard, Requirements } from "./engine";
-import { AGENT_MODEL, buyerLanguage, CallStat, client, Msg } from "./llm";
+import { AGENT_MODEL, buyerLanguage, CallStat, client, Msg, temp } from "./llm";
 import { COMPANY } from "./catalog";
 
 export type TraceStep = { tool: string; input: string; output: string; ok: boolean };
@@ -78,7 +78,7 @@ export async function runAgent(
 
   for (let step = 0; step < MAX_STEPS; step++) {
     const t0 = Date.now();
-    const res = await c.chat.completions.create({ model, temperature: 0.2, max_tokens: 2500, messages: scratch });
+    const res = await c.chat.completions.create({ model, ...temp(model, 0.2), max_tokens: 2500, messages: scratch });
     stats.push({ model, ms: Date.now() - t0, tokensIn: res.usage?.prompt_tokens || 0, tokensOut: res.usage?.completion_tokens || 0 });
     const raw = res.choices[0]?.message?.content || "";
     const action = parseAction(raw);
