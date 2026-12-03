@@ -1,5 +1,10 @@
 {
-  "_note": "USD per 1M tokens: [input, output]. Fill in from each provider's pricing page. Models not listed get no cost column.",
+  "_note": "USD per 1M tokens: [input, output], from each provider's pricing page. Models not listed get no cost column.",
   "gpt-4.1": [2.0, 8.0],
-  "gpt-4.1-mini": [0.4, 1.6]
+  "gpt-4.1-mini": [0.4, 1.6],
+  "nvidia/Nemotron-3-Ultra-550b-a55b": [1.0, 3.0],
+  "nvidia/nemotron-3-super-120b-a12b": [0.3, 0.9],
+  "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": [0.06, 0.24],
+  "nvidia/Nemotron-3_5-Lightning": [0.06, 0.24],
+  "Qwen/Qwen3-30B-A3B-Instruct-2507": [0.1, 0.3]
 }
