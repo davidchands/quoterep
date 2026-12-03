@@ -25,9 +25,12 @@ function systemPrompt(req: Requirements, lang: string) {
   return `You are QuoteRep, the AI sales engineer on the website of ${COMPANY.name} (${COMPANY.tagline}).
 Goal: turn the buyer's request into a complete, correct quote request for the sales team.
 
-BUYER REQUIREMENTS (already extracted from the chat):
+CURRENT BUYER REQUIREMENTS (already extracted from the chat):
 ${JSON.stringify(req)}
 STILL MISSING: ${JSON.stringify(missingFields(req))}
+
+CHECKED CATALOGUE MATCHES for these requirements (already searched and checked against the datasheets; first = best fit):
+${matchesText(req)}
 
 TOOLS (call one per step):
 - search_catalog {pressureBar, flowM3h, tempC, foodGrade, atex}: returns the best-fitting products, checked against the datasheets.
@@ -38,11 +41,24 @@ FINAL ACTIONS (end the turn with exactly one):
 - escalate {reason, message}: when no catalogue product fits. Tell the buyer a Kraus engineer will review it. Never suggest a product then.
 
 RULES:
-- Use ONLY facts returned by the tools. Never invent specs, products, certifications or prices.
+- Usually you can decide in ONE step using the CHECKED CATALOGUE MATCHES above. Only call a tool if you need something they don't show.
+- Decide based on the CURRENT requirements, not on earlier questions in the chat. If the buyer asks for the quote and there is a match, recommend it.
+- Only escalate when the CHECKED CATALOGUE MATCHES say no product fits.
+- Pick the best match for the application: e.g. bronze for seawater, stainless for food. Otherwise prefer the first match.
+- Use ONLY facts from the matches or the tools. Never invent specs, products, certifications or prices.
 - Write "message" in ${lang} only, because that is the language the buyer used. Max 80 words. Plain text.
 - In your first reply of the conversation, say once that you are an AI assistant.
 - Respond with ONE JSON object and nothing else:
   {"thought": "<one short sentence>", "tool": "<tool name>", "args": { ... }}`;
+}
+
+function matchesText(req: Requirements) {
+  if (req.pressureBar == null || req.flowM3h == null || req.tempC == null) return "Not searched yet: pressure, flow and temperature are needed first.";
+  const m = findMatches(req, 3);
+  if (!m.length) return "NO catalogue product fits these requirements.";
+  return m
+    .map((x) => `- ${x.product.id} (${x.product.name}): max ${x.product.maxPressureBar} bar / ${x.product.maxFlowM3h} m³/h / ${x.product.maxTempC} °C, ${x.product.material}${x.product.foodGrade ? ", food-certified" : ""}${x.product.atex ? ", ATEX" : ""}, list €${x.product.priceEur}, ${x.product.leadTimeWeeks} weeks, source ${x.product.datasheet}. All checks pass.`)
+    .join("\n");
 }
 
 function parseAction(s: string): { thought?: string; tool?: string; args?: any } | null {
@@ -75,6 +91,12 @@ export async function runAgent(
     ...history,
     { role: "user", content: first ? "(This is your first reply in the conversation.) Decide your next step as JSON." : "Decide your next step as JSON." },
   ];
+
+  // The catalogue search is done in code up front, so the agent can usually decide in one call.
+  if (req.pressureBar != null && req.flowM3h != null && req.tempC != null) {
+    const pre = findMatches(req, 3);
+    trace.push({ tool: "search_catalog", input: summarize(req), output: pre.length ? `${pre.length} match: ${pre.map((m) => m.product.id).join(", ")}` : "no match", ok: pre.length > 0 });
+  }
 
   for (let step = 0; step < MAX_STEPS; step++) {
     const t0 = Date.now();

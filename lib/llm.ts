@@ -59,7 +59,8 @@ pressureBar (number|null), flowM3h (number|null), tempC (number|null), quantity 
 foodGrade (boolean|null), atex (boolean|null), fluid (string|null), industry (string|null),
 country (string|null), deadline (string|null), company (string|null), contact (string|null).
 Rules:
-- Start from PREVIOUS and update with anything new the buyer says. Later statements override earlier ones.
+- Return the requirements of the order the buyer CURRENTLY wants. Start from PREVIOUS and apply what the buyer says; later statements override earlier ones.
+- If the buyer asks about a different application as a side question and then drops it ("forget it", "never mind", "just quote the first one"), return the values of the original order again, and set fluid back to what it was (or null).
 - Convert units: psi→bar (×0.0689), l/min→m³/h (÷16.67), l/s→m³/h (×3.6), °F→°C.
 - foodGrade=true for food, beverage, dairy, chocolate, brewery, pharma hygienic use.
 - atex=true only if explosive atmosphere / ATEX / Ex zone is mentioned.
@@ -84,8 +85,10 @@ export async function extractRequirements(
   });
   const parsed = parseJson(res.choices[0]?.message?.content || "");
   const req: Requirements = { ...EMPTY_REQ, ...previous };
+  // The model sees PREVIOUS and the whole chat, so its answer is the full current state:
+  // a key it returns (even null) replaces the old value; a key it leaves out keeps the old one.
   for (const k of Object.keys(EMPTY_REQ) as (keyof Requirements)[]) {
-    if (parsed[k] !== undefined && parsed[k] !== null && parsed[k] !== "") (req as any)[k] = parsed[k];
+    if (k in parsed) (req as any)[k] = parsed[k] === "" ? null : parsed[k];
   }
   for (const k of ["pressureBar", "flowM3h", "tempC", "quantity"] as const) {
     if (req[k] != null) {
