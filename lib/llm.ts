@@ -71,7 +71,7 @@ export async function extractRequirements(
   const res = await c.chat.completions.create({
     model,
     temperature: 0,
-    max_tokens: 400,
+    max_tokens: 2500,
     messages: [
       { role: "system", content: EXTRACT_PROMPT },
       { role: "user", content: `PREVIOUS: ${JSON.stringify(previous)}\n\nCHAT:\n${transcript}\n\nJSON:` },
