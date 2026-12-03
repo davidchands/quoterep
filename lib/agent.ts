@@ -60,8 +60,14 @@ function parseAction(s: string): { thought?: string; tool?: string; args?: any }
 const fmtMatch = (id: string, checks: { label: string; ok: boolean; spec: string }[]) =>
   `${id}: ${checks.map((c) => `${c.label} ${c.ok ? "✓" : "✗"}`).join(", ") || "no checks yet"}`;
 
-export async function runAgent(history: Msg[], req: Requirements, first: boolean): Promise<AgentResult> {
-  const c = client();
+export async function runAgent(
+  history: Msg[],
+  req: Requirements,
+  first: boolean,
+  opts: { model?: string; client?: ReturnType<typeof client> } = {}
+): Promise<AgentResult> {
+  const c = opts.client || client();
+  const model = opts.model || AGENT_MODEL;
   const trace: TraceStep[] = [];
   const stats: CallStat[] = [];
   const scratch: { role: "system" | "user" | "assistant"; content: string }[] = [
@@ -72,8 +78,8 @@ export async function runAgent(history: Msg[], req: Requirements, first: boolean
 
   for (let step = 0; step < MAX_STEPS; step++) {
     const t0 = Date.now();
-    const res = await c.chat.completions.create({ model: AGENT_MODEL, temperature: 0.2, max_tokens: 1500, messages: scratch });
-    stats.push({ model: AGENT_MODEL, ms: Date.now() - t0, tokensIn: res.usage?.prompt_tokens || 0, tokensOut: res.usage?.completion_tokens || 0 });
+    const res = await c.chat.completions.create({ model, temperature: 0.2, max_tokens: 2500, messages: scratch });
+    stats.push({ model, ms: Date.now() - t0, tokensIn: res.usage?.prompt_tokens || 0, tokensOut: res.usage?.completion_tokens || 0 });
     const raw = res.choices[0]?.message?.content || "";
     const action = parseAction(raw);
     if (!action?.tool) throw new Error("Agent returned no valid action");

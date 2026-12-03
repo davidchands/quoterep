@@ -1,0 +1,5 @@
+{
+  "_note": "USD per 1M tokens: [input, output]. Fill in from each provider's pricing page. Models not listed get no cost column.",
+  "gpt-4.1": [2.0, 8.0],
+  "gpt-4.1-mini": [0.4, 1.6]
+}
