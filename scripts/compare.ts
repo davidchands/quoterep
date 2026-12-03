@@ -41,7 +41,19 @@ if (process.env.OPENAI_API_KEY) {
 }
 if (process.env.ANTHROPIC_API_KEY) {
   // Anthropic's OpenAI-compatible endpoint
-  const c = new OpenAI({ baseURL: "https://api.anthropic.com/v1/", apiKey: process.env.ANTHROPIC_API_KEY });
+  // Newer Claude models reject `temperature`, so strip it from every request.
+  const c = new OpenAI({
+    baseURL: "https://api.anthropic.com/v1/",
+    apiKey: process.env.ANTHROPIC_API_KEY,
+    fetch: async (url: any, init?: any) => {
+      if (init?.body && typeof init.body === "string") {
+        const b = JSON.parse(init.body);
+        delete b.temperature;
+        init = { ...init, body: JSON.stringify(b) };
+      }
+      return fetch(url, init);
+    },
+  });
   for (const m of list(process.env.ANTHROPIC_MODELS, "claude-sonnet-5-5,claude-haiku-5-5")) contenders.push({ provider: "Anthropic", model: m, client: c });
 }
 if (!contenders.length) {
