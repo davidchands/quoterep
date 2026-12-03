@@ -160,7 +160,20 @@ export async function draftEmail(card: QuoteCard, history: Msg[], model = AGENT_
         role: "system",
         content: `Write a short, professional quote email from the ${COMPANY.name} sales team to the buyer, written in ${buyerLanguage(history)} only.
 Use ONLY these facts: ${JSON.stringify({ req: card.req, product: card.best?.product, checks: card.best?.checks, estValueEur: card.estValueEur })}.
-Include: product, quantity, confirmed specs, list price per unit and total (marked "subject to final confirmation"), lead time, next step. Max 150 words. Plain text, start with "Subject:".`,
+Keep it SHORT: at most 70 words after the subject line. Use exactly this shape, plain text, no extra sentences:
+Subject: Quote: <quantity> × <product>
+
+Dear customer,
+
+<one sentence: we recommend <product> for your <application>.>
+- Specs: <pressure, flow, temperature, certification, each with the pump's max>
+- Price: €<unit> per unit, €<total> total (subject to final confirmation)
+- Delivery: about <weeks> weeks to <country>
+
+<one sentence: next step, e.g. reply to confirm and we send the binding offer.>
+
+Best regards,
+Kraus Pumpentechnik Sales`,
       },
       ...history,
     ],
