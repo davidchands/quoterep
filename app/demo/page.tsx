@@ -29,14 +29,23 @@ export default function Demo() {
   const [drafting, setDrafting] = useState(false);
   const [trace, setTrace] = useState<Step[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  // Refs mirror state so the guided demo can send several messages in a row.
+  const messagesRef = useRef<Msg[]>([]);
+  const reqRef = useRef<Requirements>(EMPTY_REQ);
+  const cardRef = useRef<QuoteCard | null>(null);
+  const busyRef = useRef(false);
+  const runId = useRef(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
   async function send(text: string) {
-    if (!text.trim() || loading) return;
-    const history: Msg[] = [...messages, { role: "user", content: text.trim() }];
+    if (!text.trim() || busyRef.current) return;
+    busyRef.current = true;
+    const history: Msg[] = [...messagesRef.current, { role: "user", content: text.trim() }];
+    messagesRef.current = history;
     setMessages(history);
     setInput("");
     setLoading(true);
@@ -46,24 +55,62 @@ export default function Demo() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           history: history.map(({ role, content }) => ({ role, content })),
-          requirements: req,
+          requirements: reqRef.current,
         }),
       });
       const data = await res.json();
-      setMessages([...history, { role: "assistant", content: data.reply, stats: data.stats }]);
+      const next = [...history, { role: "assistant" as const, content: data.reply, stats: data.stats }];
+      messagesRef.current = next;
+      reqRef.current = data.card.req;
+      cardRef.current = data.card;
+      setMessages(next);
       setCard(data.card);
       setReq(data.card.req);
       setMode(data.mode);
       setTrace(data.trace || []);
       setProvider(data.provider || "");
     } catch {
-      setMessages([...history, { role: "assistant", content: "Connection problem — please try again." }]);
+      const next = [...history, { role: "assistant" as const, content: "The connection dropped. Send your message again." }];
+      messagesRef.current = next;
+      setMessages(next);
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   }
 
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  /** Guided demo: types and sends the three buyer messages, one after another. */
+  async function playDemo() {
+    reset();
+    const id = ++runId.current;
+    setPlaying(true);
+    await wait(400);
+    for (const [n, text] of DEMO_MESSAGES.entries()) {
+      if (n === 2 && runId.current === id && cardRef.current?.status === "ready") {
+        // Show what lands in the sales team's CRM before the last question.
+        await sendToSales();
+        await wait(5500);
+        if (runId.current !== id) return;
+        setEmail(null);
+        await wait(600);
+      }
+      for (let i = 1; i <= text.length; i++) {
+        if (runId.current !== id) return;
+        setInput(text.slice(0, i));
+        await wait(16);
+      }
+      await wait(250);
+      if (runId.current !== id) return;
+      await send(text);
+      await wait(1800);
+    }
+    if (runId.current === id) setPlaying(false);
+  }
+
   async function sendToSales() {
+    const card = cardRef.current;
     if (!card) return;
     setDrafting(true);
     setEmail("");
@@ -78,6 +125,11 @@ export default function Demo() {
   }
 
   function reset() {
+    runId.current++;
+    setPlaying(false);
+    messagesRef.current = [];
+    reqRef.current = EMPTY_REQ;
+    cardRef.current = null;
     setMessages([]);
     setReq(EMPTY_REQ);
     setCard(null);
@@ -86,6 +138,8 @@ export default function Demo() {
     setTrace([]);
   }
 
+  const sentDemo = messages.filter((m) => m.role === "user" && DEMO_MESSAGES.includes(m.content)).length;
+  const nextPrompt = messages.length === 0 ? -1 : sentDemo;
   const r = card?.req ?? req;
   const fields: [string, string | null][] = [
     ["Industry", r.industry ?? (r.foodGrade ? "Food / hygienic" : null)],
@@ -112,6 +166,7 @@ export default function Demo() {
           <span className={`pill ${mode === "live" ? "live" : mode === "offline" ? "off" : ""}`}>
             {mode === "live" ? `● Live · ${provider}` : mode === "offline" ? "● Offline fallback" : "Ready"}
           </span>
+          <a className="btn ghostLink" href="/">About QuoteRep</a>
           <button className="btn" onClick={reset}>Reset demo</button>
         </div>
       </div>
@@ -136,9 +191,19 @@ export default function Demo() {
             </div>
             <div className="msgs">
               {messages.length === 0 && (
-                <div className="bubble assistant">
-                  Hi! I&apos;m Kraus&apos;s AI sales assistant. Tell me what you need to pump, and I&apos;ll find the right pump and prepare your quote request.
-                </div>
+                <>
+                  <div className="bubble assistant">
+                    Hi! I&apos;m Kraus&apos;s AI sales assistant. Tell me what you need to pump, and I&apos;ll find the right pump and prepare your quote request.
+                  </div>
+                  <div className="startCard">
+                    <p className="startTitle">See QuoteRep work in 30 seconds</p>
+                    <p className="startText">You play a buyer at a food plant who needs pumps. Watch the quote request for Kraus&apos;s sales team fill in on the right.</p>
+                    <div className="startActions">
+                      <button className="playBtn" onClick={playDemo}>▶ Play the demo</button>
+                      <span className="startOr">or type your own request below</span>
+                    </div>
+                  </div>
+                </>
               )}
               {messages.map((m, i) => (
                 <div key={i} className={`bubble ${m.role}`}>
@@ -150,7 +215,7 @@ export default function Demo() {
                   )}
                 </div>
               ))}
-              {loading && <div className="typing">Checking the datasheets…</div>}
+              {loading && <div className="typing">Checking the Kraus datasheets…</div>}
               <div ref={endRef} />
             </div>
             <div className="inputRow">
@@ -158,14 +223,15 @@ export default function Demo() {
                 value={input}
                 placeholder="Describe what you need…"
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && send(input)}
+                onKeyDown={(e) => e.key === "Enter" && !playing && send(input)}
+                disabled={playing}
               />
-              <button className="send" onClick={() => send(input)} disabled={loading}>Send</button>
+              <button className="send" onClick={() => send(input)} disabled={loading || playing}>Send</button>
             </div>
             <div className="chips">
-              <span className="chipsLabel">Demo prompts</span>
+              <span className="chipsLabel">{playing ? "Playing the demo…" : "Or click a message"}</span>
               {DEMO_MESSAGES.map((d, i) => (
-                <button key={i} className="chip" onClick={() => send(d)} disabled={loading}>
+                <button key={i} className={`chip ${!playing && i === nextPrompt ? "next" : ""}`} onClick={() => send(d)} disabled={loading || playing}>
                   {i + 1}. {d.length > 38 ? d.slice(0, 38) + "…" : d}
                 </button>
               ))}
@@ -244,7 +310,8 @@ export default function Demo() {
 
           {!card && (
             <div className="empty-state">
-              The quote request fills in live while the buyer chats.<br />Every product fact is checked in code against Kraus datasheets.
+              <b>This is what Kraus&apos;s sales team receives.</b><br />
+              Start the demo on the left. Each line fills in as the buyer answers, and every product fact is checked in code against the Kraus datasheets.
             </div>
           )}
 
@@ -263,9 +330,11 @@ export default function Demo() {
             </div>
           )}
 
-          <button className="btn primary" disabled={!card || (!card.best && !card.engineerReview)} onClick={sendToSales}>
-            View in Kraus CRM
-          </button>
+          {card && (card.best || card.engineerReview) && (
+            <button className="btn primary" onClick={sendToSales}>
+              View in Kraus CRM
+            </button>
+          )}
         </div>
         </div>
       </div>

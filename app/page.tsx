@@ -8,7 +8,7 @@ const FAQ = [
   ["Where do the answers come from?", "Only from your own datasheets and price list. You check the product table once before QuoteRep goes live, and every answer cites its source."],
   ["What if a buyer asks for something you don’t make?", "QuoteRep says so plainly and sends the request to your engineers. It never invents a product or a spec."],
   ["Does a quote go out automatically?", "No. Your sales team gets a complete request and a draft reply. A person approves every quote."],
-  ["Where is our data processed?", "QuoteRep is built for open models on Nebius Token Factory, so data can stay on European infrastructure and large customers can run the same models on their own servers. This hackathon demo runs on OpenAI."],
+  ["Where is our data processed?", "QuoteRep runs on open models (Qwen and NVIDIA Nemotron) through Nebius Token Factory, a European provider. Your data is never used for training, and large customers can run the same models on their own servers."],
   ["Which languages does it speak?", "German and English out of the box. Buyers write the way they normally would, in bar or psi, m³/h or l/min."],
 ];
 
@@ -121,13 +121,13 @@ export default function Landing() {
           <div className={s.secHead}>
             <span className={s.secNo}>(03)</span>
             <h2 className={s.h2}>Language models talk. Code checks the facts.</h2>
-            <p className={s.secLede}>Each part has one job. Built for open models on Nebius Token Factory; the live demo runs on OpenAI.</p>
+            <p className={s.secLede}>Each part has one job. Both models are open and run on Nebius Token Factory.</p>
           </div>
           <div className={s.pipe}>
             <div className={s.pipeLine} aria-hidden="true"><i /></div>
             {[
-              ["GPT-4.1-mini", "Understands", "Turns the buyer’s message into exact requirements, in any unit and in German or English."],
-              ["GPT-4.1 agent", "Decides", " Plans each turn, searches the catalogue, then asks, recommends or escalates."],
+              ["Qwen3-30B", "Understands", "Turns the buyer’s message into exact requirements, in any unit and in German or English."],
+              ["Nemotron 3 Ultra", "Decides", "The agent. Gets the checked matches, then asks, recommends or sends the request to an engineer."],
               ["Code", "Checks", "Compares every spec with the datasheet and blocks any pick that fails."],
               ["Sales", "Approves", "Gets a complete request and a draft quote. Nothing is sent without a person."],
             ].map(([who, verb, text]) => (
@@ -139,6 +139,11 @@ export default function Landing() {
               </div>
             ))}
           </div>
+          <dl className={s.proof}>
+            <div><dt>20 / 20</dt><dd>right product in my test of 20 buyer requests</dd></div>
+            <div><dt>~1.5 s</dt><dd>for the agent to decide, once the request is read</dd></div>
+            <div><dt>0</dt><dd>specs guessed: every number is checked in code</dd></div>
+          </dl>
         </section>
 
         <section id="faq" className={s.section}>

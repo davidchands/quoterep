@@ -199,3 +199,20 @@
   .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; }
   .event, .qRow, .quoteProduct, .agentLine { opacity: 1 !important; transform: none !important; }
 }
+
+/* Proof row */
+.proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 64px 0 0; border-top: 1px solid var(--line); }
+.proof div { padding: 26px 24px 0 0; }
+.proof div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.proof dt { font-family: Archivo, sans-serif; font-weight: 800; font-size: clamp(40px, 4.5vw, 64px); letter-spacing: -0.03em; color: var(--signal); line-height: 1; }
+.proof dd { margin: 10px 0 0; color: var(--muted); font-size: 16.5px; max-width: 24ch; }
+
+@media (max-width: 640px) {
+  .display { font-size: clamp(44px, 12.5vw, 72px); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+  .heroFacts { grid-template-columns: 1fr; }
+  .heroFacts div + div { padding-left: 0; border-left: none; border-top: 1px solid var(--line); }
+  .proof { grid-template-columns: 1fr; }
+  .proof div + div { padding-left: 0; border-left: none; }
+  .nav { gap: 12px; }
+  .closeH { font-size: clamp(40px, 11vw, 72px); }
+}
