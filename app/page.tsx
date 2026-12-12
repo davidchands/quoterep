@@ -1,6 +1,7 @@
 import s from "./landing.module.css";
 import HeroDemo from "./HeroDemo";
 import Guardrail from "./Guardrail";
+import PumpHero from "./PumpHero";
 
 const INDUSTRIES = ["Pumps", "Valves", "Seals", "Bearings", "Sensors", "Drives", "Compressors", "Fittings", "Cables & connectors", "Machine spare parts", "Filters", "Hydraulics"];
 
@@ -34,25 +35,23 @@ export default function Landing() {
 
       <main>
         <section className={s.hero}>
-          <p className={s.status}><span className={s.pulse} /> Live demo online</p>
-          <h1 className={s.display}>Quotes in 30&nbsp;seconds.</h1>
-          <div className={s.heroGrid}>
-            <div className={s.heroCopy}>
-              <p className={s.lede}>
-                QuoteRep is an AI sales engineer for industrial suppliers. Buyers describe what they need on your website.
-                It finds the right product in your datasheets, checks every spec, and hands your sales team a complete quote request.
-              </p>
-              <div className={s.ctas}>
-                <a href="/demo" className={s.btnPrimary}>Try the live demo</a>
-                <a href="#how" className={s.btnGhost}>See how it works</a>
-              </div>
-              <dl className={s.heroFacts}>
-                <div><dt>Today</dt><dd>4 days, 5 emails</dd></div>
-                <div><dt>With QuoteRep</dt><dd>30 seconds, 0 emails</dd></div>
-              </dl>
+          <div className={s.heroCopy}>
+            <p className={s.status}><span className={s.pulse} /> Live demo online</p>
+            <h1 className={s.display}>Quotes in 30&nbsp;seconds.</h1>
+            <p className={s.lede}>
+              QuoteRep is an AI sales engineer for industrial suppliers. Buyers describe what they need on your website.
+              It finds the right product in your datasheets, checks every spec, and hands your sales team a complete quote request.
+            </p>
+            <div className={s.ctas}>
+              <a href="/demo" className={s.btnPrimary}>Try the live demo</a>
+              <a href="#watch" className={s.btnGhost}>Watch it work</a>
             </div>
-            <HeroDemo />
+            <dl className={s.heroFacts}>
+              <div><dt>Today</dt><dd>4 days, 5 emails</dd></div>
+              <div><dt>With QuoteRep</dt><dd>30 seconds, 0 emails</dd></div>
+            </dl>
           </div>
+          <PumpHero />
         </section>
 
         <div className={s.marquee} aria-label="Built for suppliers of">
@@ -62,6 +61,17 @@ export default function Landing() {
             ))}
           </div>
         </div>
+
+        <section id="watch" className={s.section}>
+          <div className={s.secHead}>
+            <span className={s.secNo}>(00)</span>
+            <h2 className={s.h2}>A vague request in. A checked quote out.</h2>
+            <p className={s.secLede}>The buyer writes in their own words. QuoteRep reads the datasheets, checks every number and fills in the request for your sales team.</p>
+          </div>
+          <div className={s.watchStage}>
+            <HeroDemo />
+          </div>
+        </section>
 
         <section id="how" className={s.section}>
           <div className={s.secHead}>
