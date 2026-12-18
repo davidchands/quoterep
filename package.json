@@ -12,14 +12,12 @@
     "next": "15.5.29",
     "openai": "^4.77.0",
     "react": "19.0.9",
-    "react-dom": "19.0.9",
-    "three": "0.170.0"
+    "react-dom": "19.0.9"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@types/three": "0.170.0",
     "tsx": "^4.23.15",
     "typescript": "^5.7.0"
   }

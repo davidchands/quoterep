@@ -160,7 +160,7 @@ export default function Demo() {
             <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle cx="12.5" cy="12.5" r="9" fill="none" stroke="currentColor" strokeWidth="3.4" /><rect x="18.5" y="19.5" width="8" height="3.6" transform="rotate(45 22.5 21.3)" fill="#FF6B1A" /></svg>
             QuoteRep
           </a>
-          <span className="crumb">Live demo · Kraus Pumpentechnik (fictional) · 30 datasheets</span>
+          <span className="crumb">Live demo with Kraus Pumpentechnik, a fictional supplier</span>
         </div>
         <div className="topright">
           <span className={`pill ${mode === "live" ? "live" : mode === "offline" ? "off" : ""}`}>
@@ -174,7 +174,7 @@ export default function Demo() {
       <div className="main">
         {/* LEFT: the customer's website with QuoteRep embedded */}
         <div className="pane">
-        <div className="paneLabel"><span>01</span> What the buyer sees: the supplier’s website</div>
+        <div className="paneLabel">What the buyer sees on the supplier’s website</div>
         <div className="site">
           <div className="siteNav">
             <b>KRAUS</b><em>Pumpentechnik</em>
@@ -243,7 +243,7 @@ export default function Demo() {
 
         {/* RIGHT: live quote request for the sales team */}
         <div className="pane">
-        <div className="paneLabel"><span>02</span> What Kraus sales sees: the quote request, filling in live</div>
+        <div className="paneLabel">What Kraus sales receives, filling in live</div>
         <div className="card">
           <div className="cardHead">
             <h3>New quote request</h3>
