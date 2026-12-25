@@ -121,14 +121,19 @@ export default function Demo() {
     const id = runId.current;
     setDrafting(true);
     setEmail("");
-    const res = await fetch("/api/draft", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ card, history: messagesRef.current.map(({ role, content }) => ({ role, content })) }),
-    });
-    const data = await res.json();
+    let text = "The quote could not be drafted. Close this window and try again.";
+    try {
+      const res = await fetch("/api/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ card, history: messagesRef.current.map(({ role, content }) => ({ role, content })) }),
+      });
+      if (res.ok) text = (await res.json()).email;
+    } catch {
+      // Network or parsing error: show the message above.
+    }
     if (runId.current !== id) return;
-    setEmail(data.email);
+    setEmail(text);
     setDrafting(false);
   }
 
