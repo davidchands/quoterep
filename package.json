@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "eval": "node scripts/eval.mjs"
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "next": "15.5.29",

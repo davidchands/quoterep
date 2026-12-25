@@ -1,5 +1,5 @@
 /**
- * QuoteRep evaluation — run:  npx tsx scripts/eval.ts
+ * QuoteRep evaluation — run:  npm run eval
  *
  * Compares on 20 simulated buyer requests:
  *   A) QuoteRep pipeline:  open model extracts requirements → code checks specs
@@ -14,7 +14,7 @@ import { writeFileSync } from "fs";
 import OpenAI from "openai";
 import { CATALOG } from "../lib/catalog";
 import { buildCard, EMPTY_REQ } from "../lib/engine";
-import { client, EXTRACT_MODEL, extractRequirements } from "../lib/llm";
+import { client, EXTRACT_MODEL, extractRequirements, PROVIDER } from "../lib/llm";
 import { CASES } from "./cases";
 
 type Row = { name: string; correct: number; total: number; avgMs: number; tokIn: number; tokOut: number; costPer1k: number | null };
@@ -81,6 +81,12 @@ function row(name: string, correct: number, ms: number, tIn: number, tOut: numbe
 }
 
 const num = (v?: string) => (v ? Number(v) : undefined);
+
+// Without a key every request fails, and the 0/20 table would replace the saved results.
+if (PROVIDER === "none") {
+  console.log("No API key set. Set NEBIUS_API_KEY or OPENAI_API_KEY.");
+  process.exit(1);
+}
 
 (async () => {
   const rows: Row[] = [];

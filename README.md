@@ -101,7 +101,7 @@ No key? The demo still runs with template replies, so it never breaks.
 
 A model on its own picks the wrong product 1 time in 4. With the checks, even a small model gets every one right.
 
-Run it yourself: `npx tsx scripts/eval.ts`
+Run it yourself (needs an API key in your shell): `npm run eval`
 
 ---
 
