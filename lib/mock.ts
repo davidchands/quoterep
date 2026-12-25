@@ -9,9 +9,22 @@ export function mockExtract(text: string, prev: Requirements): Requirements {
     const m = t.match(re);
     return m ? parseFloat(m[1].replace(",", ".")) : null;
   };
-  r.pressureBar = num(/(\d+[.,]?\d*)\s*bar/) ?? r.pressureBar;
-  r.flowM3h = num(/(\d+[.,]?\d*)\s*(?:m³\/h|m3\/h|m³|m3)/) ?? r.flowM3h;
-  r.tempC = num(/(\d+[.,]?\d*)\s*(?:°c|°|grad|c\b)/) ?? r.tempC;
+  // Same conversions the extraction prompt asks the model for. These units run into the
+  // thousands, so "1,500 psi" and "1.500 psi" both mean 1500, not 1.5.
+  const converted = (re: RegExp, toMetric: (n: number) => number) => {
+    const m = t.match(re);
+    if (!m) return null;
+    const n = /^[1-9]\d{0,2}[.,]\d{3}$/.test(m[1]) ? Number(m[1].replace(/[.,]/, "")) : parseFloat(m[1].replace(",", "."));
+    return Math.round(toMetric(n) * 100) / 100;
+  };
+  r.pressureBar = num(/(\d+[.,]?\d*)\s*bar/) ?? converted(/(\d+[.,]?\d*)\s*psi/, (n) => n * 0.0689476) ?? r.pressureBar;
+  r.flowM3h = num(/(\d+[.,]?\d*)\s*(?:m³\/h|m3\/h|m³|m3)/)
+    ?? converted(/(\d+[.,]?\d*)\s*l\s*\/\s*min/, (n) => n * 0.06)
+    ?? converted(/(\d+[.,]?\d*)\s*l\s*\/\s*s/, (n) => n * 3.6)
+    ?? r.flowM3h;
+  r.tempC = num(/(\d+[.,]?\d*)\s*(?:°c|°(?!\s*f)|grad|c\b)/)
+    ?? converted(/(\d+[.,]?\d*)\s*(?:°\s*f|f\b)/, (n) => ((n - 32) * 5) / 9)
+    ?? r.tempC;
   r.quantity = num(/(\d+)\s*(?:units|unit|pumps|stück|stk|pcs|pumpen)/) ?? r.quantity;
   if (/food|lebensmittel|chocolate|schokolade|dairy|molkerei|brewery|brauerei|beverage|getränke/.test(t)) r.foodGrade = true;
   if (/atex|\bex\b|explosion/.test(t)) r.atex = true;
