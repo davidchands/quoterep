@@ -124,7 +124,7 @@ export default function Demo() {
     const res = await fetch("/api/draft", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ card, history: messages.map(({ role, content }) => ({ role, content })) }),
+      body: JSON.stringify({ card, history: messagesRef.current.map(({ role, content }) => ({ role, content })) }),
     });
     const data = await res.json();
     if (runId.current !== id) return;
