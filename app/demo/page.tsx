@@ -34,6 +34,7 @@ export default function Demo() {
   const reqRef = useRef<Requirements>(EMPTY_REQ);
   const cardRef = useRef<QuoteCard | null>(null);
   const busyRef = useRef(false);
+  // Goes up on every reset, so replies to an earlier conversation can be ignored.
   const runId = useRef(0);
   const [playing, setPlaying] = useState(false);
 
@@ -44,6 +45,7 @@ export default function Demo() {
   async function send(text: string) {
     if (!text.trim() || busyRef.current) return;
     busyRef.current = true;
+    const id = runId.current;
     const history: Msg[] = [...messagesRef.current, { role: "user", content: text.trim() }];
     messagesRef.current = history;
     setMessages(history);
@@ -59,6 +61,7 @@ export default function Demo() {
         }),
       });
       const data = await res.json();
+      if (runId.current !== id) return;
       const next = [...history, { role: "assistant" as const, content: data.reply, stats: data.stats }];
       messagesRef.current = next;
       reqRef.current = data.card.req;
@@ -70,12 +73,15 @@ export default function Demo() {
       setTrace(data.trace || []);
       setProvider(data.provider || "");
     } catch {
+      if (runId.current !== id) return;
       const next = [...history, { role: "assistant" as const, content: "The connection dropped. Send your message again." }];
       messagesRef.current = next;
       setMessages(next);
     } finally {
-      busyRef.current = false;
-      setLoading(false);
+      if (runId.current === id) {
+        busyRef.current = false;
+        setLoading(false);
+      }
     }
   }
 
@@ -112,6 +118,7 @@ export default function Demo() {
   async function sendToSales() {
     const card = cardRef.current;
     if (!card) return;
+    const id = runId.current;
     setDrafting(true);
     setEmail("");
     const res = await fetch("/api/draft", {
@@ -120,6 +127,7 @@ export default function Demo() {
       body: JSON.stringify({ card, history: messages.map(({ role, content }) => ({ role, content })) }),
     });
     const data = await res.json();
+    if (runId.current !== id) return;
     setEmail(data.email);
     setDrafting(false);
   }
@@ -127,6 +135,10 @@ export default function Demo() {
   function reset() {
     runId.current++;
     setPlaying(false);
+    busyRef.current = false;
+    setLoading(false);
+    setDrafting(false);
+    setInput("");
     messagesRef.current = [];
     reqRef.current = EMPTY_REQ;
     cardRef.current = null;
