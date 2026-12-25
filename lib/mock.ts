@@ -26,7 +26,7 @@ export function mockExtract(text: string, prev: Requirements): Requirements {
     ?? converted(/(\d+[.,]?\d*)\s*(?:°\s*f|f\b)/, (n) => ((n - 32) * 5) / 9)
     ?? r.tempC;
   r.quantity = num(/(\d+)\s*(?:units|unit|pumps|stück|stk|pcs|pumpen)/) ?? r.quantity;
-  if (/food|lebensmittel|chocolate|schokolade|dairy|molkerei|brewery|brauerei|beverage|getränke/.test(t)) r.foodGrade = true;
+  if (/food|lebensmittel|chocolate|schokolade|dairy|molkerei|milk|milch|brewery|brauerei|beverage|getränke|juice|\bsaft|fruchtsaft|pharma|hygien/.test(t)) r.foodGrade = true;
   if (/atex|\bex\b|explosion/.test(t)) r.atex = true;
   if (/chocolate|schokolade/.test(t)) r.fluid = "chocolate";
   const countries = ["austria", "österreich", "germany", "deutschland", "switzerland", "schweiz", "poland", "polen", "france", "italy"];

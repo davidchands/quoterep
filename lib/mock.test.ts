@@ -27,3 +27,12 @@ test("keeps earlier values when a message does not mention them", () => {
   const r = mockExtract("6 units please", { ...EMPTY_REQ, pressureBar: 40 });
   assert.deepEqual([r.pressureBar, r.quantity], [40, 6]);
 });
+
+test("requires food certification for juice, milk, pharma and hygienic use", () => {
+  for (const msg of ["Juice factory", "pump for milk", "Pharma loop", "hygienic pumps", "Fruchtsaft", "Pumpe für Saft"])
+    assert.equal(read(msg).foodGrade, true, msg);
+});
+
+test("does not require food certification for other industries", () => {
+  for (const msg of ["Boiler feed", "Mining dewatering", "Papierwirtschaft"]) assert.equal(read(msg).foodGrade, null, msg);
+});
