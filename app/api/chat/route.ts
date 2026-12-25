@@ -3,12 +3,15 @@ import { buildCard, EMPTY_REQ, Requirements } from "@/lib/engine";
 import { agentReply, CallStat, extractRequirements, Msg, PROVIDER, PROVIDER_LABEL } from "@/lib/llm";
 import { offlineTrace, runAgent, TraceStep } from "@/lib/agent";
 import { mockExtract, mockReply } from "@/lib/mock";
+import { isHistory, readBody } from "@/lib/request";
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const body = await req.json();
-  const history: Msg[] = body.history || [];
+  const body = await readBody(req);
+  if (!body || !isHistory(body.history) || body.history.length === 0)
+    return NextResponse.json({ error: "Send JSON with a non-empty history of { role, content } messages." }, { status: 400 });
+  const history: Msg[] = body.history;
   const previous: Requirements = body.requirements || EMPTY_REQ;
   const lastUser = [...history].reverse().find((m) => m.role === "user")?.content || "";
   const first = history.filter((m) => m.role === "assistant").length === 0;

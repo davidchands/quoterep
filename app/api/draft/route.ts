@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { QuoteCard } from "@/lib/engine";
 import { draftEmail, Msg, PROVIDER } from "@/lib/llm";
+import { isHistory, readBody } from "@/lib/request";
 
 export const maxDuration = 60;
 
@@ -25,7 +26,11 @@ Kraus Pumpentechnik Sales`;
 }
 
 export async function POST(req: Request) {
-  const { card, history } = (await req.json()) as { card: QuoteCard; history: Msg[] };
+  const body = await readBody(req);
+  if (!body?.card?.req || !isHistory(body.history))
+    return NextResponse.json({ error: "Send JSON with the quote card and the chat history." }, { status: 400 });
+  const card: QuoteCard = body.card;
+  const history: Msg[] = body.history;
   if (PROVIDER === "none") return NextResponse.json({ email: fallback(card) });
   try {
     const email = await draftEmail(card, history);
